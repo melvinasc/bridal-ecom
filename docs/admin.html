@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Aveline Rose</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#F7F1EA;--ink:#231C18;--rose:#8C4A4D;--line:rgba(35,28,24,0.14);}
+  *{box-sizing:border-box;}
+  body{background:var(--cream);color:var(--ink);font-family:'Manrope',sans-serif;margin:0;padding:60px 5vw;}
+  h1{font-family:'Fraunces',serif;font-weight:400;font-style:italic;margin-bottom:8px;}
+  h2{font-family:'Fraunces',serif;font-weight:400;font-size:1.3rem;margin:0 0 18px;}
+  .login-box{max-width:360px;margin:80px auto;text-align:center;}
+  .login-box input{width:100%;padding:12px;border:1px solid var(--line);background:transparent;font-size:1rem;margin:20px 0;}
+  .login-box button, .actions button, .form-actions button{
+    background:var(--ink);color:var(--cream);border:none;padding:12px 24px;
+    font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;
+  }
+  .login-box button:hover, .actions button:hover, .form-actions button:hover{background:var(--rose);}
+  .actions{display:flex;gap:14px;margin:24px 0;flex-wrap:wrap;}
+  table{width:100%;border-collapse:collapse;font-size:0.9rem;margin-bottom:20px;}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(35,28,24,0.55);}
+  .status{padding:3px 10px;border-radius:20px;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;}
+  .status.confirmed{background:rgba(76,140,74,0.15);color:#3d6b3c;}
+  .status.pending{background:rgba(180,140,60,0.15);color:#8a6a2f;}
+  .status.expired,.status.cancelled{background:rgba(140,74,77,0.12);color:var(--rose);}
+  .status.active{background:rgba(76,140,74,0.15);color:#3d6b3c;}
+  .status.inactive{background:rgba(35,28,24,0.08);color:rgba(35,28,24,0.5);}
+  #app{display:none;}
+  .note{font-size:0.85rem;color:rgba(35,28,24,0.55);margin-bottom:20px;}
+  .tabs{display:flex;gap:8px;margin-bottom:32px;border-bottom:1px solid var(--line);}
+  .tab-btn{
+    background:none;border:none;padding:12px 4px;margin-right:24px;font-size:0.85rem;
+    letter-spacing:0.05em;text-transform:uppercase;color:rgba(35,28,24,0.5);cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  .tab-btn.active{color:var(--ink);border-bottom-color:var(--rose);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  .link-btn{
+    background:none;border:none;padding:0;color:var(--rose);text-decoration:underline;
+    cursor:pointer;font-size:0.85rem;font-family:inherit;
+  }
+  .service-form{
+    max-width:480px;background:rgba(35,28,24,0.03);border:1px solid var(--line);
+    padding:28px;margin-bottom:40px;
+  }
+  .service-form label{display:block;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(35,28,24,0.55);margin-bottom:6px;}
+  .service-form input, .service-form textarea{
+    width:100%;padding:10px;border:1px solid var(--line);background:var(--cream);
+    font-family:'Manrope',sans-serif;font-size:0.95rem;margin-bottom:16px;
+  }
+  .field-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-actions{display:flex;gap:12px;align-items:center;}
+  .form-actions .cancel-btn{
+    background:none;color:var(--ink);border:1px solid var(--line);padding:12px 24px;
+    font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;
+  }
+  .form-msg{font-size:0.85rem;margin-top:10px;color:var(--rose);}
+</style>
+</head>
+<body>
+
+<div class="login-box" id="loginBox">
+  <h1>Admin</h1>
+  <p class="note">Enter your admin password to continue.</p>
+  <input type="password" id="passwordInput" placeholder="Password">
+  <button id="loginBtn">Enter</button>
+  <p class="note" id="loginError" style="color:#8C4A4D;"></p>
+</div>
+
+<div id="app">
+  <h1>Studio admin</h1>
+  <p class="note">Password-protected. Not linked from the public site navigation.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="bookings">Bookings</button>
+    <button class="tab-btn" data-tab="services">Services</button>
+  </div>
+
+  <!-- BOOKINGS TAB -->
+  <div class="tab-panel active" id="tab-bookings">
+    <div class="actions">
+      <button id="refreshBtn">Refresh</button>
+      <button id="generateBtn">Generate next 60 days of slots</button>
+    </div>
+    <p class="note" id="actionMsg"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Time</th><th>Service</th><th>Client</th><th>Contact</th><th>Status</th><th>Deposit</th>
+        </tr>
+      </thead>
+      <tbody id="bookingsBody"></tbody>
+    </table>
+  </div>
+
+  <!-- SERVICES TAB -->
+  <div class="tab-panel" id="tab-services">
+    <h2 id="formTitle">Add a new service</h2>
+    <form class="service-form" id="serviceForm">
+      <input type="hidden" id="serviceId">
+      <label for="svcName">Service name</label>
+      <input id="svcName" required placeholder="e.g. Airbrush makeup">
+
+      <label for="svcDesc">Short description (shown on the site)</label>
+      <textarea id="svcDesc" rows="2" placeholder="A one-line description clients will see"></textarea>
+
+      <div class="field-row-2">
+        <div>
+          <label for="svcDuration">Duration (minutes)</label>
+          <input id="svcDuration" type="number" min="5" step="5" required placeholder="90">
+        </div>
+        <div>
+          <label for="svcPrice">Full price ($)</label>
+          <input id="svcPrice" type="number" min="0" step="0.01" required placeholder="180">
+        </div>
+      </div>
+      <div class="field-row-2">
+        <div>
+          <label for="svcDeposit">Deposit ($)</label>
+          <input id="svcDeposit" type="number" min="0" step="0.01" required placeholder="60">
+        </div>
+        <div></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="serviceSubmitBtn">Add service</button>
+        <button type="button" class="cancel-btn" id="serviceCancelBtn" style="display:none;">Cancel edit</button>
+      </div>
+      <p class="form-msg" id="serviceFormMsg"></p>
+    </form>
+
+    <h2>Existing services</h2>
+    <p class="note">New services need slots generated for them — go to the Bookings tab and click "Generate next 60 days of slots" after adding one.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Duration</th><th>Price</th><th>Deposit</th><th>Status</th><th></th><th></th>
+        </tr>
+      </thead>
+      <tbody id="servicesBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // ⚠️ Update this to your deployed Worker URL after `wrangler deploy`
+  const API_BASE = "https://aveline-rose-booking.YOUR-SUBDOMAIN.workers.dev";
+
+  let password = '';
+  let servicesCache = [];
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') login();
+  });
+
+  async function login() {
+    password = document.getElementById('passwordInput').value;
+    const ok = await loadBookings();
+    if (ok) {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadServices();
+    } else {
+      document.getElementById('loginError').textContent = 'Incorrect password or server error.';
+    }
+  }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // ---------- Bookings ----------
+  async function loadBookings() {
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/bookings`, {
+        headers: { Authorization: `Bearer ${password}` },
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      renderBookings(data);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function renderBookings(rows) {
+    const body = document.getElementById('bookingsBody');
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7">No bookings yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.start_time}</td>
+        <td>${r.service_name}</td>
+        <td>${r.client_name}</td>
+        <td>${r.email}<br>${r.phone || ''}</td>
+        <td><span class="status ${r.status}">${r.status}</span></td>
+        <td>${r.deposit_paid ? 'Paid' : 'Unpaid'}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', loadBookings);
+
+  document.getElementById('generateBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('actionMsg');
+    msg.textContent = 'Generating…';
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/generate-slots`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${password}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days: 60 }),
+      });
+      const data = await res.json();
+      msg.textContent = data.message || data.error || 'Done.';
+    } catch (err) {
+      msg.textContent = 'Could not reach the server.';
+    }
+  });
+
+  // ---------- Services ----------
+  const money = (cents) => (cents / 100).toFixed(2);
+
+  async function loadServices() {
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/services`, {
+        headers: { Authorization: `Bearer ${password}` },
+      });
+      servicesCache = await res.json();
+      renderServices();
+    } catch (err) {
+      document.getElementById('servicesBody').innerHTML =
+        '<tr><td colspan="7">Could not load services.</td></tr>';
+    }
+  }
+
+  function renderServices() {
+    const body = document.getElementById('servicesBody');
+    if (!servicesCache.length) {
+      body.innerHTML = '<tr><td colspan="7">No services yet — add one above.</td></tr>';
+      return;
+    }
+    body.innerHTML = servicesCache.map(s => `
+      <tr>
+        <td>${s.name}${s.description ? `<br><span class="note" style="margin:0;">${s.description}</span>` : ''}</td>
+        <td>${s.duration_minutes} min</td>
+        <td>$${money(s.price_cents)}</td>
+        <td>$${money(s.deposit_cents)}</td>
+        <td><span class="status ${s.active ? 'active' : 'inactive'}">${s.active ? 'Active' : 'Hidden'}</span></td>
+        <td><button class="link-btn" onclick="editService(${s.id})">Edit</button></td>
+        <td><button class="link-btn" onclick="toggleService(${s.id}, ${s.active ? 0 : 1})">${s.active ? 'Hide' : 'Unhide'}</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function editService(id) {
+    const s = servicesCache.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('serviceId').value = s.id;
+    document.getElementById('svcName').value = s.name;
+    document.getElementById('svcDesc').value = s.description || '';
+    document.getElementById('svcDuration').value = s.duration_minutes;
+    document.getElementById('svcPrice').value = money(s.price_cents);
+    document.getElementById('svcDeposit').value = money(s.deposit_cents);
+    document.getElementById('formTitle').textContent = `Editing "${s.name}"`;
+    document.getElementById('serviceSubmitBtn').textContent = 'Save changes';
+    document.getElementById('serviceCancelBtn').style.display = 'inline-block';
+    document.querySelector('[data-tab="services"]').click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function toggleService(id, active) {
+    await fetch(`${API_BASE}/api/admin/services/toggle`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${password}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, active }),
+    });
+    loadServices();
+  }
+
+  function resetServiceForm() {
+    document.getElementById('serviceForm').reset();
+    document.getElementById('serviceId').value = '';
+    document.getElementById('formTitle').textContent = 'Add a new service';
+    document.getElementById('serviceSubmitBtn').textContent = 'Add service';
+    document.getElementById('serviceCancelBtn').style.display = 'none';
+    document.getElementById('serviceFormMsg').textContent = '';
+  }
+
+  document.getElementById('serviceCancelBtn').addEventListener('click', resetServiceForm);
+
+  document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('serviceFormMsg');
+    const submitBtn = document.getElementById('serviceSubmitBtn');
+    const id = document.getElementById('serviceId').value;
+
+    const payload = {
+      name: document.getElementById('svcName').value,
+      description: document.getElementById('svcDesc').value,
+      duration_minutes: Number(document.getElementById('svcDuration').value),
+      price: Number(document.getElementById('svcPrice').value),
+      deposit: Number(document.getElementById('svcDeposit').value),
+    };
+    if (id) payload.id = Number(id);
+
+    submitBtn.disabled = true;
+    msg.style.color = 'var(--rose)';
+    msg.textContent = 'Saving…';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/services`, {
+        method: id ? 'PUT' : 'POST',
+        headers: { Authorization: `Bearer ${password}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+      msg.style.color = '#3d6b3c';
+      msg.textContent = id ? 'Service updated.' : 'Service added — now generate slots for it from the Bookings tab.';
+      resetServiceForm();
+      loadServices();
+    } catch (err) {
+      msg.textContent = err.message;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+name = "aveline-rose-booking"
+main = "worker/index.js"
+compatibility_date = "2024-09-01"
+
+# Replace database_id after running: wrangler d1 create aveline-rose-db
+[[d1_databases]]
+binding = "DB"
+database_name = "aveline-rose-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Releases abandoned held slots every 10 minutes
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+# Update to your live GitHub Pages URL (no trailing slash)
+SITE_ORIGIN = "https://yourusername.github.io"
+
+# Where contact-form enquiries and new-booking notifications land — your real inbox
+NOTIFY_EMAIL = "you@example.com"
+
+# The "from" address emails are sent as. While testing you can leave this as the
+# Resend sandbox address below — it only delivers to the email on your Resend account.
+# Once you verify your own domain in Resend (free), change this to something like
+# "Aveline Rose <hello@yourdomain.com>" to send to any client email.
+FROM_EMAIL = "Aveline Rose <onboarding@resend.dev>"
+
+# Set these with wrangler secret put (never commit real values here):
+#   wrangler secret put STRIPE_SECRET_KEY
+#   wrangler secret put STRIPE_WEBHOOK_SECRET
+#   wrangler secret put ADMIN_PASSWORD
+#   wrangler secret put RESEND_API_KEY

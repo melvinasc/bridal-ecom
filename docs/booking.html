@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Now | Aveline Rose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .booking-wrap{max-width:760px;margin:0 auto;padding:150px 6vw 120px;}
+  .booking-wrap .eyebrow{display:block;margin-bottom:14px;}
+  .booking-wrap h1{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:16px;}
+  .booking-wrap > p{color:rgba(35,28,24,0.7);line-height:1.7;margin-bottom:48px;max-width:52ch;}
+  .step{margin-bottom:44px;}
+  .step-label{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(35,28,24,0.5);margin-bottom:14px;}
+  select{
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    padding:12px 2px;font-family:'Manrope',sans-serif;font-size:1.05rem;color:var(--ink);outline:none;
+  }
+  .month-nav{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .month-nav button{
+    background:none;border:1px solid var(--line);width:34px;height:34px;border-radius:50%;
+    cursor:pointer;font-size:1rem;color:var(--ink);
+  }
+  .month-nav span{font-family:'Fraunces',serif;font-style:italic;font-size:1.1rem;}
+  .date-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;margin-bottom:8px;}
+  .date-chip{
+    border:1px solid var(--line);padding:12px 6px;text-align:center;cursor:pointer;
+    font-size:0.85rem;transition:all .2s ease;background:var(--cream);
+  }
+  .date-chip:hover{border-color:var(--rose);}
+  .date-chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+  .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;}
+  .slot-chip{
+    border:1px solid var(--line);padding:12px 6px;text-align:center;cursor:pointer;
+    font-size:0.85rem;transition:all .2s ease;background:var(--cream);
+  }
+  .slot-chip:hover{border-color:var(--rose);}
+  .slot-chip.active{background:var(--rose);color:var(--cream);border-color:var(--rose);}
+  .empty-note{color:rgba(35,28,24,0.5);font-size:0.9rem;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;}
+  label{display:block;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;color:rgba(35,28,24,0.55);}
+  input,textarea{
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    padding:10px 2px;font-family:'Manrope',sans-serif;font-size:1rem;color:var(--ink);outline:none;
+  }
+  .price-summary{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:24px;background:rgba(35,28,24,0.03);border:1px solid var(--line);margin-bottom:28px;
+  }
+  .price-summary .label{font-size:0.85rem;color:rgba(35,28,24,0.6);}
+  .price-summary .amount{font-family:'Fraunces',serif;font-style:italic;font-size:1.6rem;}
+  .submit-btn{
+    background:var(--ink);color:var(--cream);border:none;padding:16px 34px;
+    font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;
+    cursor:pointer;width:100%;transition:background .3s ease;
+  }
+  .submit-btn:hover{background:var(--rose);}
+  .submit-btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .status-banner{padding:20px;margin-bottom:32px;font-size:0.95rem;}
+  .status-banner.success{background:rgba(140,74,77,0.08);border:1px solid var(--rose);}
+  .status-banner.error{background:rgba(140,74,77,0.08);border:1px solid var(--rose);color:var(--rose);}
+  .back-link{display:inline-block;margin-bottom:32px;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(35,28,24,0.55);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Aveline Rose</div>
+  <nav>
+    <a href="index.html#about">About</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#gallery">Gallery</a>
+    <a href="booking.html">Book Now</a>
+  </nav>
+</header>
+
+<div class="booking-wrap">
+  <a href="index.html" class="back-link">&larr; Back to site</a>
+  <span class="eyebrow">Reserve your date</span>
+  <h1>Book an appointment</h1>
+  <p>Pick a service, choose an available time, and secure it with a deposit. The balance is due closer to your appointment.</p>
+
+  <div id="statusBanner"></div>
+
+  <div class="step">
+    <div class="step-label">1. Service</div>
+    <select id="serviceSelect"><option>Loading services…</option></select>
+  </div>
+
+  <div class="step" id="dateStep" style="display:none;">
+    <div class="step-label">2. Date</div>
+    <div class="month-nav">
+      <button id="prevMonth" type="button" aria-label="Previous month">&larr;</button>
+      <span id="monthLabel"></span>
+      <button id="nextMonth" type="button" aria-label="Next month">&rarr;</button>
+    </div>
+    <div class="date-grid" id="dateGrid"></div>
+    <p class="empty-note" id="dateEmptyNote" style="display:none;">No availability this month — try another month.</p>
+  </div>
+
+  <div class="step" id="slotStep" style="display:none;">
+    <div class="step-label">3. Time</div>
+    <div class="slot-grid" id="slotGrid"></div>
+  </div>
+
+  <form id="bookingForm" class="step" style="display:none;">
+    <div class="step-label">4. Your details</div>
+    <div class="field-row">
+      <div>
+        <label for="name">Full name</label>
+        <input id="name" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" required>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone">
+      </div>
+      <div></div>
+    </div>
+    <div style="margin-bottom:22px;">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" rows="3"></textarea>
+    </div>
+
+    <div class="price-summary">
+      <span class="label">Deposit due today</span>
+      <span class="amount" id="depositAmount">$0</span>
+    </div>
+
+    <button class="submit-btn" type="submit" id="submitBtn">Continue to payment</button>
+  </form>
+</div>
+
+<footer>
+  <div class="logo">Aveline Rose</div>
+  <div class="foot-links">
+    <a href="index.html#about">About</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#gallery">Gallery</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+  <div class="credit">Sydney, NSW &mdash; by appointment</div>
+</footer>
+
+<script>
+  // ⚠️ Update this to your deployed Worker URL after `wrangler deploy`
+  const API_BASE = "https://aveline-rose-booking.YOUR-SUBDOMAIN.workers.dev";
+
+  let services = [];
+  let selectedService = null;
+  let selectedDate = null;
+  let selectedSlot = null;
+  let currentMonth = new Date();
+  currentMonth.setDate(1);
+
+  const statusBanner = document.getElementById('statusBanner');
+  const serviceSelect = document.getElementById('serviceSelect');
+  const dateStep = document.getElementById('dateStep');
+  const slotStep = document.getElementById('slotStep');
+  const bookingForm = document.getElementById('bookingForm');
+  const dateGrid = document.getElementById('dateGrid');
+  const slotGrid = document.getElementById('slotGrid');
+  const monthLabel = document.getElementById('monthLabel');
+  const dateEmptyNote = document.getElementById('dateEmptyNote');
+  const depositAmount = document.getElementById('depositAmount');
+
+  function money(cents) {
+    return '$' + (cents / 100).toFixed(0);
+  }
+
+  function showStatus(message, type) {
+    statusBanner.innerHTML = `<div class="status-banner ${type}">${message}</div>`;
+  }
+
+  // Handle redirect back from Stripe
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('status') === 'success') {
+    showStatus("Deposit received — your booking is confirmed. A confirmation has been sent to your email.", "success");
+  } else if (params.get('status') === 'cancelled') {
+    showStatus("Payment was cancelled. Your slot has been released — feel free to try again.", "error");
+  }
+
+  async function loadServices() {
+    try {
+      const res = await fetch(`${API_BASE}/api/services`);
+      services = await res.json();
+      serviceSelect.innerHTML = '<option value="">Select a service…</option>' +
+        services.map(s => `<option value="${s.id}">${s.name} — ${money(s.price_cents)} (${s.duration_minutes} min)</option>`).join('');
+    } catch (err) {
+      serviceSelect.innerHTML = '<option>Could not load services</option>';
+    }
+  }
+
+  serviceSelect.addEventListener('change', () => {
+    const id = serviceSelect.value;
+    selectedService = services.find(s => String(s.id) === id) || null;
+    selectedDate = null;
+    selectedSlot = null;
+    slotStep.style.display = 'none';
+    bookingForm.style.display = 'none';
+    if (selectedService) {
+      dateStep.style.display = 'block';
+      loadAvailability();
+    } else {
+      dateStep.style.display = 'none';
+    }
+  });
+
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    currentMonth.setMonth(currentMonth.getMonth() - 1);
+    loadAvailability();
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    currentMonth.setMonth(currentMonth.getMonth() + 1);
+    loadAvailability();
+  });
+
+  async function loadAvailability() {
+    if (!selectedService) return;
+    const monthStr = currentMonth.toISOString().slice(0, 7);
+    monthLabel.textContent = currentMonth.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+
+    dateGrid.innerHTML = '<span class="empty-note">Loading…</span>';
+    try {
+      const res = await fetch(`${API_BASE}/api/availability?service_id=${selectedService.id}&month=${monthStr}`);
+      const slots = await res.json();
+
+      const byDate = {};
+      slots.forEach(s => {
+        byDate[s.date] = byDate[s.date] || [];
+        byDate[s.date].push(s);
+      });
+
+      const dates = Object.keys(byDate).sort();
+      dateEmptyNote.style.display = dates.length ? 'none' : 'block';
+      dateGrid.innerHTML = dates.map(d => {
+        const dateObj = new Date(d + 'T00:00:00');
+        const label = dateObj.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric' });
+        return `<div class="date-chip" data-date="${d}">${label}</div>`;
+      }).join('');
+
+      dateGrid.querySelectorAll('.date-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          dateGrid.querySelectorAll('.date-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          selectedDate = chip.dataset.date;
+          selectedSlot = null;
+          bookingForm.style.display = 'none';
+          renderSlots(byDate[selectedDate]);
+        });
+      });
+    } catch (err) {
+      dateGrid.innerHTML = '<span class="empty-note">Could not load availability.</span>';
+    }
+  }
+
+  function renderSlots(slots) {
+    slotStep.style.display = 'block';
+    slotGrid.innerHTML = slots.map(s =>
+      `<div class="slot-chip" data-id="${s.id}" data-time="${s.start_time}">${s.start_time}</div>`
+    ).join('');
+
+    slotGrid.querySelectorAll('.slot-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        slotGrid.querySelectorAll('.slot-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedSlot = { id: chip.dataset.id, time: chip.dataset.time };
+        bookingForm.style.display = 'flex';
+        depositAmount.textContent = money(selectedService.deposit_cents);
+      });
+    });
+  }
+
+  bookingForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Redirecting to payment…';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/book`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slot_id: selectedSlot.id,
+          service_id: selectedService.id,
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          phone: document.getElementById('phone').value,
+          notes: document.getElementById('notes').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url;
+      } else {
+        showStatus(data.error || 'Something went wrong. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Continue to payment';
+      }
+    } catch (err) {
+      showStatus('Could not reach the booking service. Please try again shortly.', 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Continue to payment';
+    }
+  });
+
+  loadServices();
+</script>
+</body>
+</html>
